@@ -1,6 +1,6 @@
 import { GamePanel } from "./GamePanel";
 import { isSoloFourPlayerMinimalShell } from "../page-shell-variant";
-import { getTableV2Href, isTableV2Enabled } from "../table-version";
+import { getTableV1Href, getTableV2Href, isTableV2Enabled } from "../table-version";
 import { RoomPanel } from "./RoomPanel";
 import {
   AVAILABLE_GAME_MODE_OPTIONS,
@@ -70,16 +70,21 @@ function VoiceSetting({
   );
 }
 
-function TableV2LaunchLink() {
-  if (isTableV2Enabled()) {
-    return null;
-  }
+function TableVersionSwitchLink() {
+  const tableV2Enabled = isTableV2Enabled();
+  const targetHref = tableV2Enabled ? getTableV1Href() : getTableV2Href();
+  const targetLabel = tableV2Enabled ? "切換到 2D" : "切換到 3D";
 
   return (
     <div className="table-v2-launch-link" aria-label="牌桌版本切換">
-      <span>想試試新的 3D 牌桌？</span>
-      <a className="ghost-button" href={getTableV2Href()} aria-label="切換到 3D 牌桌" data-table-version-switch="v2">
-        切換到 3D
+      <span>{tableV2Enabled ? "想切回 2D 牌桌？" : "想試試新的 3D 牌桌？"}</span>
+      <a
+        className="ghost-button"
+        href={targetHref}
+        aria-label={`${targetLabel}牌桌`}
+        data-table-version-switch={tableV2Enabled ? "v1" : "v2"}
+      >
+        {targetLabel}
       </a>
     </div>
   );
@@ -163,7 +168,7 @@ export function AppShell() {
                   >
                     開始遊戲
                   </button>
-                  <TableV2LaunchLink />
+                  <TableVersionSwitchLink />
                   <FormFeedback id="create-room-feedback" feedback={lobby.createFeedback} />
                 </form>
               </section>
@@ -386,7 +391,7 @@ export function AppShell() {
                 >
                   {createRoomSubmitLabel}
                 </button>
-                <TableV2LaunchLink />
+                <TableVersionSwitchLink />
                 <FormFeedback id="create-room-feedback" feedback={lobby.createFeedback} />
               </form>
 

@@ -80,6 +80,7 @@ npm run dev
 | 雙人 13 張麻將 | `https://<pages-host>/mahjong-vite/` | `site.webmanifest`，scope 為根目錄 |
 | 單人 4p 麻將 | `https://<pages-host>/mahjong-vite/solo/` | `solo/manifest.webmanifest`，scope 為 `/solo/` |
 
+- 根目錄入口預設使用 3D 牌桌；需要 2D 牌桌時可開啟 `?table=v1`。獨立 `/solo/` 入口仍直接進入單人 4p 模式。
 - 兩者是**同一份 Pages 部署下的不同路徑**，因 `id`/`scope`/`start_url` 分屬不同目錄而被瀏覽器認成兩個獨立 App，可同時安裝、不會互相覆蓋。
 - `sologame.html` 為相容用的轉址頁，會自動導向 `/solo/`。
 - 各入口有自己的 service worker（根 `sw.js`、`solo/sw.js`），快取前綴不同互不干擾；根 SW 不會攔截 `/solo/` 的導覽。
