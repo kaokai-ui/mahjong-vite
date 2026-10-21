@@ -212,11 +212,26 @@ function loadTileClip(tileType: string): Promise<AudioBuffer | null> {
   return load;
 }
 
+// Online discards can arrive in bursts (Firebase latency, or the next seat
+// discarding right away), so cues are chained on the AudioContext timeline
+// instead of starting immediately and talking over each other. Cues that would
+// wait too long behind a backlog are dropped so the voice never lags the table.
+const VOICE_CUE_GAP_SECONDS = 0.15;
+const MAX_VOICE_CUE_BACKLOG_SECONDS = 2.5;
+let voiceQueueEndTime = 0;
+
 function startClip(context: AudioContext, buffer: AudioBuffer): void {
+  const now = context.currentTime;
+  const startAt = Math.max(now, voiceQueueEndTime);
+  if (startAt - now > MAX_VOICE_CUE_BACKLOG_SECONDS) {
+    return;
+  }
+
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.connect(context.destination);
-  source.start();
+  source.start(startAt);
+  voiceQueueEndTime = startAt + buffer.duration + VOICE_CUE_GAP_SECONDS;
 }
 
 export function playVoice(kind: VoiceActionKind): void {
