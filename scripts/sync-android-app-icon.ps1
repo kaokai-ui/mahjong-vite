@@ -1,6 +1,6 @@
 param(
-    [string]$SourceImage = "D:\Game\Mahjong-vite\assets\app-icons\android\icon-1024.jpg",
-    [string]$AndroidResDir = "D:\Game\Mahjong-vite\android-solo-offline\app\src\main\res"
+    [string]$SourceImage = "D:\KK\Project\Mahjong-vite\assets\app-icons\android\icon-1024.jpg",
+    [string]$AndroidResDir = "D:\KK\Project\Mahjong-vite\android-solo-offline\app\src\main\res"
 )
 
 $ErrorActionPreference = "Stop"

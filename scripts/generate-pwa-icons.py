@@ -2,7 +2,7 @@
 """Forwarding shim.
 
 The real icon generator is now maintained in one place:
-    D:\\Game\\Tool\\pwa-icon-gen\\pwa_icon_gen.py
+    D:\\KK\\Project\\Tool\\pwa-icon-gen\\pwa_icon_gen.py
 
 This used to be a full standalone script with the same defaults hardcoded
 here (source=mahjongicon.png, output-dir=public/pwa, maskable background
