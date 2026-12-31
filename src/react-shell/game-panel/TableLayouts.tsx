@@ -67,9 +67,11 @@ function DiscardLane({
 export function ResultOverlay({
   overlay,
   actions,
+  autopilotActive,
 }: {
   overlay: GameResultOverlaySnapshot;
   actions: LobbyBridgeActions;
+  autopilotActive: boolean;
 }) {
   if (!overlay.visible) {
     return null;
@@ -124,6 +126,7 @@ export function ResultOverlay({
             </div>
           ) : null}
           <p className="result-patterns">{overlay.detail}</p>
+          {autopilotActive ? <p className="result-patterns">AI 代打中，2 秒後自動開始下一局</p> : null}
           <div className="result-actions result-actions-centered">
             <button
               className="primary-button result-action-button"
@@ -132,6 +135,15 @@ export function ResultOverlay({
             >
               {overlay.primaryActionLabel}
             </button>
+            {autopilotActive ? (
+              <button
+                className="ghost-button result-action-button autopilot-toggle"
+                type="button"
+                onClick={() => actions.setHostAutopilot(false)}
+              >
+                取消代打
+              </button>
+            ) : null}
             <button className="ghost-button result-action-button" type="button" onClick={() => void actions.leaveRoom()}>
               {overlay.secondaryActionLabel}
             </button>

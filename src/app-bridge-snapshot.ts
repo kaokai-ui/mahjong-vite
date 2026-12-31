@@ -32,14 +32,18 @@ export function buildAppBridgeSnapshot(context: BuildAppBridgeSnapshotContext) {
     players: room ? getPlayers(room) : [],
     currentPlayer: room ? getPlayerById(room, playerId) : null,
   });
-  const gamePanel = buildGamePanelBridgeSnapshot({
-    room,
-    selectedMode: appState.selectedMode,
-    soloModeValue,
-    gameContext,
-    tableStage: gameContext ? buildGameTableStageSnapshot(gameContext) : null,
-    fullscreenSupported,
-  });
+  const hostAutopilot = getHostAutopilotSnapshot(controller, room);
+  const gamePanel = {
+    ...buildGamePanelBridgeSnapshot({
+      room,
+      selectedMode: appState.selectedMode,
+      soloModeValue,
+      gameContext,
+      tableStage: buildTableStage(gameContext, hostAutopilot.active),
+      fullscreenSupported,
+    }),
+    hostAutopilot,
+  };
 
   return buildLobbyBridgeSnapshot({
     setupState: controller?.getSetupState?.() ?? null,
@@ -62,4 +66,32 @@ export function buildAppBridgeSnapshot(context: BuildAppBridgeSnapshotContext) {
     roomPanel,
     gamePanel,
   });
+}
+
+function getHostAutopilotSnapshot(controller: ControllerLike | null, room: AppRoomLike | null) {
+  const status = room?.game?.status;
+  const available = Boolean(
+    controller?.setHostAutopilot && controller.isHost?.() && (status === "playing" || status === "finished"),
+  );
+  return {
+    available,
+    active: available && Boolean(controller?.isHostAutopilotEnabled?.()),
+  };
+}
+
+function buildTableStage(gameContext: GamePanelRuntimeContext, autopilotActive: boolean) {
+  if (!gameContext) {
+    return null;
+  }
+  if (!autopilotActive) {
+    return buildGameTableStageSnapshot(gameContext);
+  }
+
+  // The AI owns the seat, so hide every manual move until the host takes over.
+  const tableStage = buildGameTableStageSnapshot({ ...gameContext, clientState: {} });
+  return {
+    ...tableStage,
+    actions: { buttons: [], placeholderText: "AI 代打中" },
+    selfSection: { ...tableStage.selfSection, statusText: "AI 代打中" },
+  };
 }

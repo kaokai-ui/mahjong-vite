@@ -102,6 +102,7 @@ export function createAppBridgeRuntime(appState: AppState, deps: CreateAppBridge
         voiceEnabledStorageKey: deps.voiceEnabledStorageKey,
         sendGameCommand: (command: string, payload?: unknown) =>
           deps.getController().sendGameCommand(command, payload),
+        setHostAutopilot: (enabled: boolean) => deps.getController().setHostAutopilot?.(enabled),
         soloDifficultyStorageKey: deps.soloDifficultyStorageKey,
         soloPlayerCountStorageKey: deps.soloPlayerCountStorageKey,
         switchMode: deps.switchMode,

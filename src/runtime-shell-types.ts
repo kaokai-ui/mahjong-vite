@@ -164,6 +164,8 @@ export type ControllerLike = {
   getIdentity: () => ControllerIdentity;
   getSetupState?: () => AppSetupState;
   isHost?: () => boolean;
+  setHostAutopilot?: (enabled: boolean) => void;
+  isHostAutopilotEnabled?: () => boolean;
   sendGameCommand: (command: string, payload?: unknown) => Promise<void>;
 };
 

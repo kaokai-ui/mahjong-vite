@@ -21,6 +21,7 @@ type CreateBridgeActionsDeps = {
   scoringEnabledStorageKey: string;
   voiceEnabledStorageKey: string;
   sendGameCommand: (command: string, payload?: BridgeGameCommandPayload) => Promise<void>;
+  setHostAutopilot: (enabled: boolean) => void;
   soloDifficultyStorageKey: string;
   soloPlayerCountStorageKey: string;
   switchMode: (mode: AppGameMode) => void;
@@ -120,6 +121,16 @@ export function createBridgeActions(appState: AppState, deps: CreateBridgeAction
       try {
         await deps.sendGameCommand(command, payload);
         appState.message = "已送出操作。";
+      } catch (error: unknown) {
+        appState.error = getErrorMessage(error);
+      }
+      deps.render();
+    },
+    setHostAutopilot: (enabled: boolean) => {
+      appState.error = "";
+      try {
+        deps.setHostAutopilot(enabled);
+        appState.message = enabled ? "AI 代打中，按「取消代打」即可接手。" : "已取消 AI 代打，由你接手。";
       } catch (error: unknown) {
         appState.error = getErrorMessage(error);
       }

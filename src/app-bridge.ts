@@ -56,6 +56,10 @@ const initialSnapshot = {
     pills: [],
     focusNote: "",
     showFocusControls: false,
+    hostAutopilot: {
+      available: false,
+      active: false,
+    },
     tableStage: {
       seatCount: 0,
       roundNumber: 0,
@@ -144,6 +148,7 @@ const initialActions: LobbyBridgeActions = {
   copyShareLink: async () => {},
   startGame: async () => {},
   runGameCommand: async (_command: string, _payload) => {},
+  setHostAutopilot: (_enabled: boolean) => {},
   toggleFullscreen: async () => {},
   leaveRoom: async () => {},
 };

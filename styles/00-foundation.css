@@ -312,11 +312,40 @@ body.app-game-focus #game-panel.game-panel-v2 .game-topbar-notice .banner {
   pointer-events: none;
 }
 
+/* Same width for both labels, so toggling never re-wraps the toolbar. */
+.game-head-button-row .autopilot-toggle {
+  min-width: 6.5em;
+}
+
+/* Online hosts get one extra button. Tighten the toolbar on tablet widths so it
+   stays on a single row and does not take height away from the table. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  body.app-game-focus #game-panel .game-head-actions:has(.autopilot-toggle),
+  body.app-game-focus #game-panel .game-head-actions:has(.autopilot-toggle) .pill-row,
+  body.app-game-focus #game-panel .game-head-actions:has(.autopilot-toggle) .game-head-button-row {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  body.app-game-focus #game-panel .game-head-actions:has(.autopilot-toggle) .pill {
+    padding-inline: 7px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  body.app-game-focus #game-panel .game-head-actions:has(.autopilot-toggle) .game-head-button-row > * {
+    padding-inline: 9px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+}
+
 .focus-note {
   color: var(--muted);
   font-size: 0.88rem;
 }
 
+.autopilot-toggle,
 .focus-home,
 .focus-toggle {
   white-space: nowrap;

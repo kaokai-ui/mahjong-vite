@@ -3,6 +3,7 @@ import { FourSeatTableLayout, ResultOverlay, TwoSeatTableLayout } from "./game-p
 import { isTableV2Enabled, getTableV1Href } from "../table-version";
 import type { LobbyBridgeActions, LobbyBridgeSnapshot } from "./useAppBridge";
 import { useGameVoiceCues } from "./useGameVoiceCues";
+import { useScreenWakeLock } from "./useScreenWakeLock";
 
 const TableV2 = lazy(() => import("./game-panel/TableV2").then((module) => ({ default: module.TableV2 })));
 
@@ -19,6 +20,8 @@ type GamePanelProps = {
 
 export function GamePanel({ gamePanel, seatCount, isSoloMode, actions, voiceEnabled, fullscreenActive, fullscreenSupported, noticeBanner }: GamePanelProps) {
   useGameVoiceCues(gamePanel.tableStage, voiceEnabled);
+  const { hostAutopilot } = gamePanel;
+  useScreenWakeLock(hostAutopilot.active);
   const tableV2Enabled = isTableV2Enabled();
   const tableStageClassName = [
     "table-stage",
@@ -85,6 +88,16 @@ export function GamePanel({ gamePanel, seatCount, isSoloMode, actions, voiceEnab
                   回到1代牌桌
                 </a>
               ) : null}
+              {hostAutopilot.available ? (
+                <button
+                  className={`${hostAutopilot.active ? "primary-button" : "ghost-button"} autopilot-toggle`}
+                  type="button"
+                  aria-pressed={hostAutopilot.active}
+                  onClick={() => actions.setHostAutopilot(!hostAutopilot.active)}
+                >
+                  {hostAutopilot.active ? "取消代打" : "AI 代打"}
+                </button>
+              ) : null}
               <button className="ghost-button focus-home" type="button" onClick={() => void actions.leaveRoom()}>
                 回主畫面
               </button>
@@ -141,7 +154,11 @@ export function GamePanel({ gamePanel, seatCount, isSoloMode, actions, voiceEnab
             sideSeatRightLabel={sideSeatRightLabel}
           />
         )}
-        <ResultOverlay overlay={gamePanel.tableStage.resultOverlay} actions={actions} />
+        <ResultOverlay
+          overlay={gamePanel.tableStage.resultOverlay}
+          actions={actions}
+          autopilotActive={hostAutopilot.active}
+        />
       </div>
     </section>
   );

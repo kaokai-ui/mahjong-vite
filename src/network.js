@@ -17,8 +17,10 @@ import {
   emitCombinedRoomState,
   leaveSubscribedRoom,
   queuePendingRoomCommand,
+  setRoomHostAutopilot,
   subscribeToRoomState,
 } from "./network-room-subscription-runtime.js";
+import { createHostAutopilotState } from "./network-host-autopilot.js";
 import {
   FIREBASE_COMMAND_TYPE_SET,
   createRandomFirebaseRoomId,
@@ -42,6 +44,7 @@ export class NetworkController {
     this.processingCommand = false;
     this.roomUnsubscribe = null;
     this.roomMetaUnsubscribe = null;
+    this.hostAutopilot = createHostAutopilotState();
   }
 
   async init() {
@@ -82,6 +85,14 @@ export class NetworkController {
 
   isHost() {
     return isNetworkControllerHost(this);
+  }
+
+  setHostAutopilot(enabled) {
+    setRoomHostAutopilot(this, enabled);
+  }
+
+  isHostAutopilotEnabled() {
+    return this.hostAutopilot.enabled;
   }
 
   subscribeToRoom(roomId) {

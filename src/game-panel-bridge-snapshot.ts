@@ -15,7 +15,7 @@ type BuildGamePanelBridgeSnapshotContext = {
 
 export function buildGamePanelBridgeSnapshot(
   context: BuildGamePanelBridgeSnapshotContext,
-): LobbyBridgeSnapshot["gamePanel"] {
+): Omit<LobbyBridgeSnapshot["gamePanel"], "hostAutopilot"> {
   const {
     room,
     selectedMode,

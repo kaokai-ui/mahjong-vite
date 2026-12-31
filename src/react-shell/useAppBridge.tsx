@@ -160,6 +160,10 @@ export type LobbyBridgeSnapshot = {
     pills: string[];
     focusNote: string;
     showFocusControls: boolean;
+    hostAutopilot: {
+      available: boolean;
+      active: boolean;
+    };
     tableStage: {
       seatCount: number;
       roundNumber: number;
@@ -204,6 +208,7 @@ export type LobbyBridgeActions = {
   copyShareLink: () => Promise<void>;
   startGame: () => Promise<void>;
   runGameCommand: (command: string, payload?: BridgeGameCommandPayload) => Promise<void>;
+  setHostAutopilot: (enabled: boolean) => void;
   toggleFullscreen: () => Promise<void>;
   leaveRoom: () => Promise<void>;
 };

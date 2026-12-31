@@ -1,6 +1,7 @@
 import { onValue } from "firebase/database";
 import { createPendingNetworkBotEntry } from "./network-bot-runtime.js";
 import { formatFirebaseClientError } from "./network-client-errors.js";
+import { clearHostAutopilotTimer, syncHostAutopilot } from "./network-host-autopilot.js";
 import { getPendingCommands, processCommandEntry as processNetworkCommandEntry } from "./network-command-processor.js";
 import { normalizeRoom, normalizeRoomMeta } from "./network-room-helpers.js";
 import {
@@ -19,6 +20,8 @@ export function leaveSubscribedRoom(controller) {
     controller.roomMetaUnsubscribe = null;
   }
 
+  controller.hostAutopilot.enabled = false;
+  clearHostAutopilotTimer(controller.hostAutopilot);
   controller.roomId = "";
   controller.room = null;
   controller.roomSnapshot = "";
@@ -100,9 +103,24 @@ export function queuePendingRoomCommand(controller) {
   const pendingCommands = getPendingCommands(controller.room);
   const nextEntry = pendingCommands.length ? pendingCommands[0] : createPendingNetworkBotEntry(controller.room);
   if (!nextEntry) {
+    syncHostAutopilot(controller, (entry) => runRoomCommandEntry(controller, entry));
     return;
   }
 
+  runRoomCommandEntry(controller, nextEntry);
+}
+
+export function setRoomHostAutopilot(controller, enabled) {
+  if (enabled && !controller.isHost()) {
+    throw new Error("只有房主可以啟動 AI 代打。");
+  }
+
+  controller.hostAutopilot.enabled = Boolean(enabled);
+  clearHostAutopilotTimer(controller.hostAutopilot);
+  queuePendingRoomCommand(controller);
+}
+
+function runRoomCommandEntry(controller, nextEntry) {
   controller.processingCommand = true;
   controller.commandChain = controller.commandChain
     .then(() =>
