@@ -2,7 +2,7 @@ import { DEFAULT_SOLO_DIFFICULTY, decideBotAction } from "./bot-ai.js";
 import { getActivePlayers } from "./network-room-helpers.js";
 
 export const HOST_AUTOPILOT_ACTION_DELAY_MS = 1000;
-export const HOST_AUTOPILOT_RESULT_DELAY_MS = 2000;
+export const HOST_AUTOPILOT_RESULT_DELAY_MS = 4000;
 
 export function createHostAutopilotState() {
   return { enabled: false, timer: null, pendingKey: "" };

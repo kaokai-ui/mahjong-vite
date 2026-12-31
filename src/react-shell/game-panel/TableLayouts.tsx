@@ -1,3 +1,4 @@
+import { HOST_AUTOPILOT_RESULT_DELAY_MS } from "../../network-host-autopilot.js";
 import { EdgeSeatSection, SelfSection, TopSeatSection } from "./SeatSections";
 import { DiscardTile, TileFaceButton } from "./TilePrimitives";
 import type {
@@ -126,7 +127,7 @@ export function ResultOverlay({
             </div>
           ) : null}
           <p className="result-patterns">{overlay.detail}</p>
-          {autopilotActive ? <p className="result-patterns">AI 代打中，2 秒後自動開始下一局</p> : null}
+          {autopilotActive ? <p className="result-patterns">AI 代打中，{HOST_AUTOPILOT_RESULT_DELAY_MS / 1000} 秒後自動開始下一局</p> : null}
           <div className="result-actions result-actions-centered">
             <button
               className="primary-button result-action-button"
